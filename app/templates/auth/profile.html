@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - CV Parsing System{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px;">
+    <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+
+    <div style="background: white; padding: 30px; border-radius: 8px; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="display: grid; gap: 20px;">
+            <!-- User Info -->
+            <div>
+                <h2 style="font-size: 20px; margin-bottom: 15px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                    <i class="fas fa-info-circle"></i> Account Information
+                </h2>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px; font-weight: 600; width: 30%;">Username:</td>
+                        <td style="padding: 10px;">{{ user.username }}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px; font-weight: 600;">Email:</td>
+                        <td style="padding: 10px;">{{ user.email }}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px; font-weight: 600;">Role:</td>
+                        <td style="padding: 10px;">
+                            <span class="badge badge-primary">{{ user.role }}</span>
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px; font-weight: 600;">Status:</td>
+                        <td style="padding: 10px;">
+                            {% if user.is_active %}
+                                <span class="badge badge-success"><i class="fas fa-check-circle"></i> Active</span>
+                            {% else %}
+                                <span class="badge badge-danger"><i class="fas fa-ban"></i> Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px; font-weight: 600;">Created:</td>
+                        <td style="padding: 10px;">{{ user.created_at[:10] }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; font-weight: 600;">Last Login:</td>
+                        <td style="padding: 10px;">{{ user.last_login or 'Never' }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Permissions -->
+            <div>
+                <h2 style="font-size: 20px; margin-bottom: 15px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                    <i class="fas fa-lock"></i> Permissions
+                </h2>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    {% for permission in user.get_permissions() %}
+                        <span class="badge badge-success">{{ permission }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Change Password -->
+            <div>
+                <h2 style="font-size: 20px; margin-bottom: 15px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                    <i class="fas fa-key"></i> Change Password
+                </h2>
+                <form method="POST" action="{{ url_for('auth.change_password') }}" style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Current Password</label>
+                        <input type="password" name="old_password" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">New Password</label>
+                        <input type="password" name="new_password" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <small style="color: #666;">Minimum 8 characters</small>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Confirm Password</label>
+                        <input type="password" name="confirm_password" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="align-self: flex-start;">
+                        <i class="fas fa-save"></i> Change Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

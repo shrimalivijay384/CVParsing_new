@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Register - CV Parsing System{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>📝 Create Account</h1>
+            <p>Join the CV Parsing System</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" 
+                       id="username" 
+                       name="username" 
+                       class="form-control" 
+                       placeholder="Choose a username (min 3 chars)"
+                       required>
+                <small>Min 3 characters, alphanumeric and underscore only</small>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" 
+                       id="email" 
+                       name="email" 
+                       class="form-control" 
+                       placeholder="Enter your email"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-control" 
+                       placeholder="Enter a strong password (min 8 chars)"
+                       required>
+                <small>Min 8 characters, recommended: mix of letters, numbers, symbols</small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" 
+                       id="confirm_password" 
+                       name="confirm_password" 
+                       class="form-control" 
+                       placeholder="Confirm your password"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+        </div>
+
+        <div class="auth-info">
+            <h4>About User Roles:</h4>
+            <ul>
+                <li><strong>Viewer:</strong> View CVs and search</li>
+                <li><strong>Analyst:</strong> View, parse, and analyze CVs</li>
+                <li><strong>Recruiter:</strong> Full recruitment capabilities</li>
+                <li><strong>Admin:</strong> Full system access</li>
+            </ul>
+            <p><em>Your initial role will be "Viewer". Contact admin to change roles.</em></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .auth-header h1 {
+        color: #667eea;
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .auth-header p {
+        color: #666;
+        margin: 10px 0 0 0;
+    }
+
+    .auth-form {
+        margin: 20px 0;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+    }
+
+    .form-group input:focus {
+        border-color: #667eea;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group small {
+        display: block;
+        margin-top: 5px;
+        color: #999;
+        font-size: 12px;
+    }
+
+    .btn-block {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 5px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .btn-block:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+
+    .auth-footer a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .auth-info {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        border-left: 4px solid #667eea;
+    }
+
+    .auth-info h4 {
+        margin-top: 0;
+        color: #333;
+    }
+
+    .auth-info ul {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+
+    .auth-info li {
+        margin: 5px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .auth-info em {
+        color: #999;
+        font-style: italic;
+    }
+
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        border-left: 4px solid;
+    }
+
+    .alert-error {
+        background: #fee;
+        border-color: #f00;
+        color: #c00;
+    }
+
+    .alert-success {
+        background: #efe;
+        border-color: #0f0;
+        color: #0a0;
+    }
+</style>
+{% endblock %}

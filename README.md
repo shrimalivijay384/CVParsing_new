@@ -25,6 +25,16 @@ The system extracts and organizes the following information from CVs:
 - **Projects**: Project names, descriptions, technologies, links, dates
 - **Languages**: Languages spoken and proficiency levels
 
+### 🔐 Security Features
+- **User Authentication**: Secure login/registration with password hashing (PBKDF2-SHA256)
+- **Role-Based Access Control**: 4 predefined roles (Admin, Analyst, Recruiter, Viewer)
+- **Permission System**: Granular permissions for all operations (view, parse, upload, delete, manage users)
+- **Session Management**: Secure HTTP-only cookies with 24-hour expiration
+- **User Management**: Admin interface to manage users, roles, and access levels
+- **Account Activation**: Admins can activate/deactivate user accounts
+- **Password Security**: Strong password requirements and secure storage
+- **Audit Trail**: Last login tracking and admin action logging
+
 ## Project Structure
 
 ```
@@ -91,13 +101,58 @@ set GEMINI_API_KEY=your-api-key-here
 $env:GEMINI_API_KEY="your-api-key-here"
 ```
 
-### Step 5: Run the Application
+### Step 5: Initialize Admin User (First Time Setup)
+
+For the first time, initialize an admin user:
+
+```bash
+python init_admin.py
+```
+
+Follow the prompts to create your admin account. You'll need:
+- Admin username
+- Admin email
+- Strong password (minimum 8 characters)
+
+### Step 6: Run the Application
 
 ```bash
 python run.py
 ```
 
 The application will start on `http://localhost:5000`
+
+### Step 7: Login to Dashboard
+
+1. Go to http://localhost:5000/auth/login
+2. Login with your admin credentials created in Step 5
+3. You're now authenticated and can access all admin features
+
+## Security Setup
+
+### First-Time Setup
+
+1. **Create Admin User**: Run `python init_admin.py` to create your first admin account
+2. **Set Environment Variables**: Configure `SECRET_KEY` for production
+3. **Enable HTTPS**: Use HTTPS in production environments (see AUTHENTICATION_SETUP.md)
+4. **Regular Backups**: Backup your `cvs.db` database regularly
+
+### User Management
+
+- **Create Users**: Admin can create new users via the User Management interface
+- **Assign Roles**: Choose appropriate role for each user (Admin, Analyst, Recruiter, or Viewer)
+- **Manage Access**: Deactivate/activate users as needed
+
+### Important Security Notes
+
+- ⚠️ **Change SECRET_KEY**: Before production deployment, set a unique `SECRET_KEY` via environment variables
+- ⚠️ **HTTPS Required**: Always use HTTPS in production (set `SESSION_COOKIE_SECURE=True`)
+- ⚠️ **Regular Updates**: Keep the application and dependencies updated for security patches
+- ⚠️ **Database Backups**: Regularly backup the SQLite database
+
+### For More Details
+
+See [AUTHENTICATION_SETUP.md](AUTHENTICATION_SETUP.md) and [SECURITY_GUIDE.md](SECURITY_GUIDE.md) for comprehensive security documentation.
 
 ## Usage
 

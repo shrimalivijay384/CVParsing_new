@@ -1,9 +1,9 @@
 import os
 import logging
 from pathlib import Path
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, session
 from werkzeug.utils import secure_filename
-from datetime import datetime
+from datetime import datetime, timedelta
 import pypdf
 import json
 
@@ -12,6 +12,8 @@ from app.models.database import (
     get_all_cvs, get_cv_details, search_cvs, delete_cv, get_statistics
 )
 from app.cv_parser import CVParser
+from app.auth.user import UserDatabase
+from app.auth.decorators import login_required, permission_required, get_current_user
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -30,12 +32,20 @@ def create_app(api_key=None):
     app.config['UPLOAD_FOLDER'] = str(UPLOAD_FOLDER)
     app.config['MAX_CONTENT_LENGTH'] = MAX_FILE_SIZE
     app.config['JSON_SORT_KEYS'] = False
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'your-secret-key-change-in-production')
+    app.config['SESSION_COOKIE_SECURE'] = os.environ.get('FLASK_ENV') == 'production'
+    app.config['SESSION_COOKIE_HTTPONLY'] = True
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)
     
     # Ensure upload folder exists
     UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
     
     # Initialize database
     init_database()
+    
+    # Initialize User Database
+    user_db = UserDatabase()
     
     # Initialize CV Parser
     if api_key:
@@ -46,6 +56,10 @@ def create_app(api_key=None):
             cv_parser = None
     else:
         cv_parser = None
+    
+    # Register authentication blueprint
+    from app.auth.routes import auth_bp
+    app.register_blueprint(auth_bp)
     
     def allowed_file(filename):
         """Check if file has allowed extension."""
@@ -97,13 +111,16 @@ def create_app(api_key=None):
     
     # Routes
     @app.route('/')
+    @login_required
     def index():
         """Home page with CV upload and list."""
+        user = get_current_user()
         stats = get_statistics()
         cvs = get_all_cvs()
-        return render_template('index.html', stats=stats, cvs=cvs)
+        return render_template('index.html', stats=stats, cvs=cvs, user=user)
     
     @app.route('/upload', methods=['POST'])
+    @permission_required('upload_cvs')
     def upload_file():
         """Handle CV file upload and parsing."""
         try:
@@ -146,6 +163,7 @@ def create_app(api_key=None):
             return jsonify({'error': str(e)}), 500
     
     @app.route('/parse/<int:cv_id>', methods=['POST'])
+    @permission_required('parse_cvs')
     def parse_cv(cv_id):
         """Parse a CV file using Gemini API."""
         try:
@@ -201,6 +219,7 @@ def create_app(api_key=None):
             return jsonify({'error': str(e)}), 500
     
     @app.route('/cv/<int:cv_id>', methods=['GET'])
+    @permission_required('view_cvs')
     def get_cv(cv_id):
         """Get detailed information about a specific CV."""
         try:
@@ -216,6 +235,7 @@ def create_app(api_key=None):
             return jsonify({'error': str(e)}), 500
     
     @app.route('/search', methods=['GET'])
+    @permission_required('search_cvs')
     def search():
         """Search CVs by query."""
         try:
@@ -237,6 +257,7 @@ def create_app(api_key=None):
             return jsonify({'error': str(e)}), 500
     
     @app.route('/delete/<int:cv_id>', methods=['DELETE'])
+    @permission_required('delete_cvs')
     def delete_cv_route(cv_id):
         """Delete a CV and its data."""
         try:
@@ -261,6 +282,7 @@ def create_app(api_key=None):
             return jsonify({'error': str(e)}), 500
     
     @app.route('/stats', methods=['GET'])
+    @permission_required('view_stats')
     def stats():
         """Get database statistics."""
         try:
@@ -271,6 +293,7 @@ def create_app(api_key=None):
             return jsonify({'error': str(e)}), 500
     
     @app.route('/cvs', methods=['GET'])
+    @permission_required('view_cvs')
     def list_cvs():
         """Get list of all CVs."""
         try:

@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle"></i> User Profile
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <!-- User Information Section -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2 mb-3">Account Information</h5>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong>Username:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.username }}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong>Email:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.email }}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong>Role:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                <span class="badge badge-primary">{{ user.role | upper }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong>Account Status:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {% if user.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong>Member Since:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.created_at }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <strong>Last Login:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.last_login or 'Never' }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Permissions Section -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2 mb-3">Your Permissions</h5>
+                        
+                        {% if user.get_permissions() %}
+                            <div class="row">
+                                {% for permission in user.get_permissions() %}
+                                    <div class="col-md-6 mb-2">
+                                        <span class="badge badge-info">
+                                            <i class="fas fa-check-circle"></i> {{ permission }}
+                                        </span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No permissions assigned</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Session Information Card -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Session Information
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <div id="session-info" class="alert alert-info" role="alert">
+                        <p>
+                            <strong>⏱️ Session Status:</strong> 
+                            <span id="session-status">Loading...</span>
+                        </p>
+                        <p>
+                            <strong>Time Until Expiration:</strong>
+                            <span id="time-until-expiry" class="badge badge-warning">
+                                {{ "%d" % time_until_expiry }} seconds
+                            </span>
+                        </p>
+                        <p class="mb-0 text-muted small">
+                            ⚠️ <strong>Note:</strong> Your session will automatically expire after 2 minutes of inactivity.
+                            Any activity (page refresh, button click) will reset this timer.
+                        </p>
+                    </div>
+                    
+                    <div class="progress mb-3">
+                        <div id="session-progress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" style="width: 100%"></div>
+                    </div>
+                    
+                    <button class="btn btn-sm btn-info" id="extend-session-btn" onclick="extendSession()">
+                        <i class="fas fa-sync-alt"></i> Extend Session
+                    </button>
+                    
+                    <button class="btn btn-sm btn-warning" id="logout-btn" onclick="location.href='{{ url_for('auth.logout') }}'">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Change Password Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-key"></i> Security
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <a href="{{ url_for('auth.change_password') }}" class="btn btn-secondary btn-block mb-2">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    
+                    <div class="alert alert-warning" role="alert">
+                        <small>
+                            <strong>Security Tip:</strong> 
+                            Change your password regularly and use a strong password with 
+                            uppercase, lowercase, numbers, and special characters.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Session Help Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-question-circle"></i> Session Timeout Help
+                    </h5>
+                </div>
+                
+                <div class="card-body small">
+                    <p><strong>Why does my session expire?</strong></p>
+                    <p class="text-muted">
+                        Sessions expire after 2 minutes of inactivity for security. 
+                        This prevents unauthorized access if you leave your computer unattended.
+                    </p>
+                    
+                    <p><strong>How do I prevent expiration?</strong></p>
+                    <p class="text-muted">
+                        Any activity (clicking, typing) automatically extends your session. 
+                        You can also click the "Extend Session" button.
+                    </p>
+                    
+                    <p><strong>What happens on expiration?</strong></p>
+                    <p class="text-muted">
+                        You'll be logged out automatically and redirected to the login page. 
+                        Your data is safe and secure.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Session Timeout Modal -->
+<div class="modal fade" id="sessionTimeoutModal" tabindex="-1" role="dialog" 
+     aria-labelledby="sessionTimeoutLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="sessionTimeoutLabel">
+                    <i class="fas fa-exclamation-triangle"></i> Session Expiring Soon
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <p>Your session will expire in <strong id="timeout-countdown">30</strong> seconds due to inactivity.</p>
+                <p>Would you like to continue your session?</p>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="location.href='{{ url_for('auth.logout') }}'">
+                    Logout
+                </button>
+                <button type="button" class="btn btn-primary" onclick="extendSession(); $('#sessionTimeoutModal').modal('hide');">
+                    Continue Session
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .progress-bar-animated {
+        animation: progress-bar-stripes 1s linear infinite;
+    }
+    
+    .session-warning {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        max-width: 400px;
+    }
+</style>
+
+<script>
+// Constants
+const INACTIVITY_TIMEOUT = 120; // 120 seconds = 2 minutes
+const WARNING_THRESHOLD = 30; // Show warning at 30 seconds
+let sessionCheckInterval;
+let warningShown = false;
+
+// Update session information
+function updateSessionInfo() {
+    fetch('{{ url_for("auth.session_status") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.valid) {
+                // Session expired
+                showSessionExpiredMessage(data.message);
+                clearInterval(sessionCheckInterval);
+                redirectToLogin();
+            } else {
+                // Session is valid
+                const secondsLeft = Math.round(data.time_until_expiry);
+                updateSessionDisplay(secondsLeft, data);
+                
+                // Check if should show warning
+                if (secondsLeft <= WARNING_THRESHOLD && !warningShown) {
+                    warningShown = true;
+                    showSessionWarning(secondsLeft);
+                }
+                
+                // Reset warning flag if session extended
+                if (secondsLeft > WARNING_THRESHOLD) {
+                    warningShown = false;
+                }
+            }
+        })
+        .catch(error => console.error('Session check error:', error));
+}
+
+// Update display elements
+function updateSessionDisplay(secondsLeft, data) {
+    const status = secondsLeft > 0 ? 'Active' : 'Expired';
+    const color = secondsLeft > 30 ? 'success' : 'warning';
+    
+    document.getElementById('session-status').textContent = status;
+    document.getElementById('time-until-expiry').textContent = secondsLeft + ' seconds';
+    document.getElementById('time-until-expiry').className = 'badge badge-' + color;
+    
+    // Update progress bar
+    const percentage = (secondsLeft / INACTIVITY_TIMEOUT) * 100;
+    document.getElementById('session-progress').style.width = percentage + '%';
+    
+    // Update progress bar color
+    const progressBar = document.getElementById('session-progress');
+    if (percentage > 50) {
+        progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-success';
+    } else if (percentage > 25) {
+        progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-warning';
+    } else {
+        progressBar.className = 'progress-bar progress-bar-striped progress-bar-animated bg-danger';
+    }
+}
+
+// Extend session by making activity request
+function extendSession() {
+    fetch('{{ url_for("auth.extend_session") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            warningShown = false;
+            showNotification('Session extended for 2 more minutes', 'success');
+        } else {
+            showNotification('Failed to extend session: ' + data.message, 'error');
+            redirectToLogin();
+        }
+    })
+    .catch(error => {
+        console.error('Extend session error:', error);
+        showNotification('Error extending session', 'error');
+    });
+}
+
+// Show session warning
+function showSessionWarning(secondsLeft) {
+    $('#sessionTimeoutModal').modal('show');
+    startCountdown(secondsLeft);
+}
+
+// Countdown in modal
+function startCountdown(seconds) {
+    let remaining = seconds;
+    const countdownElement = document.getElementById('timeout-countdown');
+    
+    const countdown = setInterval(() => {
+        remaining--;
+        if (countdownElement) {
+            countdownElement.textContent = remaining;
+        }
+        
+        if (remaining <= 0) {
+            clearInterval(countdown);
+        }
+    }, 1000);
+}
+
+// Show session expired message
+function showSessionExpiredMessage(message) {
+    showNotification(message || 'Session expired due to inactivity', 'warning');
+}
+
+// Redirect to login
+function redirectToLogin() {
+    setTimeout(() => {
+        location.href = '{{ url_for("auth.login") }}';
+    }, 3000);
+}
+
+// Show toast notification
+function showNotification(message, type) {
+    const alertClass = `alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'warning'}`;
+    const alertHTML = `
+        <div class="alert ${alertClass} alert-dismissible fade show session-warning" role="alert">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'exclamation-triangle'}"></i>
+            ${message}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', alertHTML);
+}
+
+// Track user activity
+let lastActivityTime = Date.now();
+
+document.addEventListener('click', () => {
+    lastActivityTime = Date.now();
+});
+
+document.addEventListener('keypress', () => {
+    lastActivityTime = Date.now();
+});
+
+document.addEventListener('mousemove', () => {
+    lastActivityTime = Date.now();
+});
+
+// Start session checking
+document.addEventListener('DOMContentLoaded', () => {
+    updateSessionInfo();
+    sessionCheckInterval = setInterval(updateSessionInfo, 5000); // Check every 5 seconds
+});
+
+// Clean up on page unload
+window.addEventListener('beforeunload', () => {
+    clearInterval(sessionCheckInterval);
+});
+</script>
+{% endblock %}
