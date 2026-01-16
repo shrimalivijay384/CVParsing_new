@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Parsing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-file-pdf"></i> CV Parsing System</h1>
+                <p>Upload, parse, and analyze CVs with AI-powered extraction</p>
+            </div>
+        </header>
+
+        <!-- Statistics Section -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-files"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total CVs</h3>
+                        <p class="stat-number" id="stat-total">{{ stats.total_cvs }}</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Parsed</h3>
+                        <p class="stat-number" id="stat-parsed">{{ stats.parsed_cvs }}</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Pending</h3>
+                        <p class="stat-number" id="stat-pending">{{ stats.pending_cvs }}</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon error">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Failed</h3>
+                        <p class="stat-number" id="stat-failed">{{ stats.failed_cvs }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <h2>Upload CV</h2>
+            <div class="upload-container">
+                <div class="upload-box" id="uploadBox">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag and drop your CV here</h3>
+                    <p>or click to select a file</p>
+                    <p class="file-types">Supported: PDF, TXT, DOCX</p>
+                    <input type="file" id="fileInput" accept=".pdf,.txt,.docx" hidden>
+                </div>
+                <div id="uploadStatus" class="upload-status" style="display: none;">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p id="uploadMessage">Uploading...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <h2>Search & Filter</h2>
+            <div class="search-container">
+                <div class="search-inputs">
+                    <input type="text" id="searchInput" placeholder="Search CVs..." class="search-input">
+                    <select id="searchField" class="search-field">
+                        <option value="">All Fields</option>
+                        <option value="name">Name</option>
+                        <option value="email">Email</option>
+                        <option value="skills">Skills</option>
+                    </select>
+                    <button id="searchBtn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CVs List Section -->
+        <section class="cvs-section">
+            <h2>CV Files</h2>
+            <div class="cvs-container">
+                <table class="cvs-table">
+                    <thead>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Uploaded</th>
+                            <th>Status</th>
+                            <th>Parsed At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cvsList">
+                        {% if cvs %}
+                            {% for cv in cvs %}
+                            <tr class="cv-row" data-cv-id="{{ cv['id'] }}">
+                                <td><i class="fas fa-file"></i> {{ cv['filename'] }}</td>
+                                <td>{{ cv['uploaded_at'] }}</td>
+                                <td>
+                                    <span class="badge badge-{{ cv['status'] }}">{{ cv['status'] }}</span>
+                                </td>
+                                <td>{{ cv['parsed_at'] or '-' }}</td>
+                                <td class="actions">
+                                    {% if cv['status'] == 'pending' %}
+                                    <button class="btn btn-sm btn-parse" onclick="parseCV({{ cv['id'] }})">
+                                        <i class="fas fa-magic"></i> Parse
+                                    </button>
+                                    {% elif cv['status'] == 'parsed' %}
+                                    <button class="btn btn-sm btn-view" onclick="viewCV({{ cv['id'] }})">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-delete" onclick="deleteCV({{ cv['id'] }})">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No CVs uploaded yet</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal for CV Details -->
+    <div id="cvModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCVModal()">&times;</span>
+            <div id="modalBody" class="modal-body">
+                <!-- CV details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
