@@ -16,7 +16,7 @@ def login_required(f):
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
             flash('Please log in to access this page.', 'warning')
-            return redirect(url_for('login', next=request.url))
+            return redirect(url_for('auth.login', next=request.url))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -28,7 +28,7 @@ def role_required(*allowed_roles):
         def decorated_function(*args, **kwargs):
             if 'user_id' not in session:
                 flash('Please log in to access this resource.', 'warning')
-                return redirect(url_for('login'))
+                return redirect(url_for('auth.login'))
             
             # Get user from session
             from app.auth.user import UserDatabase
@@ -38,7 +38,7 @@ def role_required(*allowed_roles):
             if not user:
                 session.clear()
                 flash('User not found. Please log in again.', 'error')
-                return redirect(url_for('login'))
+                return redirect(url_for('auth.login'))
             
             if user.role not in allowed_roles:
                 logger.warning(f"User {user.username} attempted unauthorized access to {f.__name__}")
@@ -57,7 +57,7 @@ def permission_required(*permissions):
         def decorated_function(*args, **kwargs):
             if 'user_id' not in session:
                 flash('Please log in to access this resource.', 'warning')
-                return redirect(url_for('login'))
+                return redirect(url_for('auth.login'))
             
             # Get user from session
             from app.auth.user import UserDatabase
@@ -67,7 +67,7 @@ def permission_required(*permissions):
             if not user:
                 session.clear()
                 flash('User not found. Please log in again.', 'error')
-                return redirect(url_for('login'))
+                return redirect(url_for('auth.login'))
             
             # Check if user has at least one required permission
             has_permission = any(user.has_permission(perm) for perm in permissions)
